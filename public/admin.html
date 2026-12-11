@@ -1,0 +1,381 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Admin · Buea Insider</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --green: #174b38;
+      --ink: #202923;
+      --muted: #69736d;
+      --line: #e6eae7;
+      --soft: #f5f7f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--ink);
+      font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .wrap {
+      width: min(1000px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    header {
+      height: 76px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand span { color: var(--green); }
+
+    main { padding: 48px 0; }
+
+    .kicker {
+      font-size: .7rem;
+      font-weight: 750;
+      letter-spacing: .15em;
+      color: var(--green);
+    }
+
+    h1 {
+      font: 500 clamp(2rem, 5vw, 3rem)/1.15 Georgia, serif;
+      margin: 9px 0;
+    }
+
+    .muted { color: var(--muted); }
+
+    .panel {
+      margin-top: 28px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 24px;
+      background: #fff;
+    }
+
+    label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 650;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      max-width: 420px;
+      height: 46px;
+      border: 1px solid #ccd5cf;
+      border-radius: 3px;
+      padding: 0 12px;
+      font: inherit;
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 3px;
+      padding: 0 18px;
+      background: var(--green);
+      color: white;
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 750;
+      letter-spacing: .06em;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .55; cursor: wait; }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+    }
+
+    #message {
+      min-height: 24px;
+      margin-top: 12px;
+      color: var(--green);
+      font-size: .86rem;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 28px 0 14px;
+    }
+
+    .count {
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--line);
+      font-size: .88rem;
+    }
+
+    th {
+      background: var(--soft);
+      font-size: .72rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+
+    .small {
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 34px 0; }
+      .panel { padding: 18px; }
+      .row input, .row button {
+        width: 100%;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="/">
+      BUEA <span>INSIDER</span>
+    </a>
+    <span class="small">DEMO ADMIN</span>
+  </header>
+
+  <main class="wrap">
+    <div class="kicker">PRIVATE AREA</div>
+    <h1>Submission dashboard</h1>
+    <p class="muted">
+      View public IP addresses and the time each tester submitted the demo.
+    </p>
+
+    <section class="panel" id="loginPanel">
+      <form id="loginForm">
+        <label for="password">Admin password</label>
+        <div class="row">
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
+          <button id="loginButton" type="submit">LOG IN</button>
+        </div>
+      </form>
+      <div id="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="toolbar">
+        <div class="count" id="count">0 submissions</div>
+        <div class="row">
+          <button id="refreshButton" type="button">REFRESH</button>
+          <button id="logoutButton" type="button">LOG OUT</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Public IP address</th>
+              <th>Submission time</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr>
+              <td colspan="3" class="empty">Loading…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="small">
+        Demo records are stored in the service's local file. Render's free
+        filesystem may not retain them after a restart or redeploy.
+      </p>
+      <div
+        id="dashboardMessage"
+        class="small"
+        role="status"
+        aria-live="polite"
+      ></div>
+    </section>
+  </main>
+
+  <script>
+    const loginPanel = document.getElementById("loginPanel");
+    const dashboard = document.getElementById("dashboard");
+    const message = document.getElementById("message");
+    const rows = document.getElementById("rows");
+
+    async function loadSubmissions() {
+      const response = await fetch("/api/admin/submissions", {
+        credentials: "same-origin"
+      });
+
+      if (response.status === 401) {
+        dashboard.classList.add("hidden");
+        loginPanel.classList.remove("hidden");
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Could not load submissions.");
+      }
+
+      document.getElementById("count").textContent =
+        data.total + (data.total === 1 ? " submission" : " submissions");
+
+      rows.replaceChildren();
+
+      if (!data.submissions.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+
+        td.colSpan = 3;
+        td.className = "empty";
+        td.textContent = "No submissions yet.";
+
+        tr.append(td);
+        rows.append(tr);
+        return;
+      }
+
+      data.submissions.forEach((item, index) => {
+        const tr = document.createElement("tr");
+
+        [
+          String(index + 1),
+          item.ip,
+          new Date(item.consentedAt).toLocaleString()
+        ].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.append(td);
+        });
+
+        rows.append(tr);
+      });
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const button = document.getElementById("loginButton");
+      button.disabled = true;
+      message.textContent = "Checking password…";
+
+      try {
+        const response = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            password: document.getElementById("password").value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Login failed.");
+        }
+
+        document.getElementById("password").value = "";
+        loginPanel.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        message.textContent = "";
+
+        await loadSubmissions();
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", async () => {
+      const status = document.getElementById("dashboardMessage");
+      status.textContent = "Refreshing…";
+
+      try {
+        await loadSubmissions();
+        status.textContent = "Updated.";
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await fetch("/api/admin/logout", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+
+      dashboard.classList.add("hidden");
+      loginPanel.classList.remove("hidden");
+      message.textContent = "You have been logged out.";
+    });
+
+    loadSubmissions().then(() => {
+      if (!dashboard.classList.contains("hidden")) {
+        loginPanel.classList.add("hidden");
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
