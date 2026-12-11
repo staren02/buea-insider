@@ -279,7 +279,7 @@
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.error || "Submission failed.");
+          throw new Error(result.error || "Try Again.");
         }
 
         status.textContent = "Thank you. Your submission was received.";
